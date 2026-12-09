@@ -315,3 +315,173 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .lp-cta { padding: 32px 22px; border-radius: 0; }
   .lp-btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* ===== MOBILE MENU HEIGHT =====
+   styles.css caps the open menu at 400px. The landing pages list 7
+   services, which needs more, so the call/WhatsApp buttons at the foot
+   of the menu were being cut off. */
+.mobile-menu.open {
+  max-height: calc(100vh - var(--nav-h, 72px));
+  overflow-y: auto;
+}
+
+/* ===== STICKY CONTACT BAR =====
+   A page opts in with <body class="has-stickybar"> plus the .lp-stickybar
+   markup. It shows at 1024px and below, where styles.css hides the
+   header's call/WhatsApp buttons, and replaces the round floating
+   buttons there. Wider screens keep the floating buttons. */
+.lp-stickybar { display: none; }
+
+@media (max-width: 1024px) {
+  /* Two flush halves: call on the right, WhatsApp on the left (RTL). */
+  .has-stickybar { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .has-stickybar .float-call,
+  .has-stickybar .float-wa { display: none; }
+
+  .has-stickybar .lp-stickybar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    box-shadow: 0 -4px 16px rgba(10, 37, 64, 0.18);
+  }
+  .lp-stickybar-btn {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lp-stickybar-btn svg { flex: none; }
+  .lp-stickybar-call { background: var(--accent); }
+  .lp-stickybar-call:active { background: var(--accent-hover); }
+  .lp-stickybar-wa { background: var(--wa-green); }
+  .lp-stickybar-wa:active { background: var(--wa-dark); }
+}
+
+/* ===== WHATSAPP BUBBLE =====
+   A page opts in with <body class="has-chatwidget"> plus the #lpChat
+   markup and its small inline script. One tap opens WhatsApp: the
+   bubble and its nudge message are plain wa.me links, so link-click
+   tracking sees them like any other WhatsApp button. Replaces the
+   round WhatsApp float on that page. */
+.has-chatwidget .float-wa { display: none; }
+
+.lp-chat {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* RTL: hugs the right edge */
+  gap: 12px;
+  font-family: var(--font-body);
+}
+
+.lp-chat-launcher {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--wa-green);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: transform var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+/* pulse ring, same as the site's other floating buttons */
+.lp-chat-launcher::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--wa-green);
+  animation: pulse 2.5s ease-out infinite;
+}
+
+.lp-chat-badge {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  border: 2px solid var(--white);
+  background: #E53935;
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  display: none;
+}
+.lp-chat.show-teaser .lp-chat-badge { display: block; }
+
+.lp-chat-teaser {
+  display: none;
+  position: relative;
+  max-width: 270px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--white);
+  box-shadow: 0 8px 26px rgba(10, 37, 64, 0.2);
+}
+.lp-chat.show-teaser .lp-chat-teaser { display: block; animation: lpChatIn 0.3s ease; }
+.lp-chat-teaser-link {
+  display: block;
+  padding: 11px 16px;
+  color: var(--navy);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: none;
+}
+.lp-chat-teaser-x {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-mid);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .lp-chat-launcher:hover { transform: scale(1.06); }
+}
+
+@keyframes lpChatIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-chat-teaser, .lp-chat-launcher::before { animation: none; }
+}
+
+@media (max-width: 1024px) {
+  .lp-chat { right: 14px; }
+  /* sit above the sticky bar */
+  .has-stickybar .lp-chat { bottom: calc(60px + 14px + env(safe-area-inset-bottom, 0px)); }
+  .lp-chat-launcher { width: 56px; height: 56px; }
+}
